@@ -1,10 +1,11 @@
-// Diagnostic test for malformed escape sequences in string literals that are
-// rejected during lexing.
+// Diagnostic test for malformed escape sequences in string literals.
 //
-// These mirror the lexer-phase cases in char-literal-errors.slang. Unlike a
-// character literal, a string literal has no single-character constraint, so an
-// unknown escape or an out-of-range escape value is instead diagnosed during
-// parsing -- those cases live in string-literal-errors-value.slang.
+// The grammar of an escape sequence is checked where the escape is decoded,
+// not during lexing, so that a quoted token which is never escape-decoded
+// (such as the path of a quote-form `#include`) is not rejected over its
+// "escape" text. Unlike a character literal, a string literal has no
+// single-character constraint; value constraints on a decoded escape are
+// covered in string-literal-errors-value.slang.
 //
 // See docs/language-reference/expressions-literal.md for the literal format.
 //
