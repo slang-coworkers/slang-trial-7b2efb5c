@@ -35,4 +35,13 @@ void main()
     // A braced escape must be terminated with a closing brace.
     String f = "\u{12";
     //CHECK: invalid string escape: '\u{12'
+
+    // A '\u' escape takes exactly 4 hex digits; a longer digit run is invalid,
+    // not a shorter escape followed by literal digits.
+    String g = "\u12345";
+    //CHECK: \u must be followed by 4 hex digits
+
+    // A '\U' escape takes exactly 8 hex digits.
+    String h = "\U000000105";
+    //CHECK: \U must be followed by 8 hex digits
 }

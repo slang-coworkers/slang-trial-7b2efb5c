@@ -1288,7 +1288,10 @@ static IntegerLiteralValue _decodeStringEscape(
                     // branches
                     SLANG_ASSERT(!overflow);
 
-                    if (cursor - digitsBegin != 4)
+                    // \u takes exactly 4 hex digits; a longer run is invalid
+                    // (the scanner consumes the maximal hex run, so a hex digit
+                    // after the capped parse means the run was too long)
+                    if ((cursor - digitsBegin != 4) || ((cursor != e) && _isHexDigit(*cursor)))
                     {
                         diagnose(sink, loc, LexerDiagnostics::invalidUnicodeStringEscape, "u", 4U);
                         value = -1;
@@ -1310,7 +1313,8 @@ static IntegerLiteralValue _decodeStringEscape(
                 // branches
                 SLANG_ASSERT(!overflow);
 
-                if (cursor - digitsBegin != 8)
+                // \U takes exactly 8 hex digits
+                if ((cursor - digitsBegin != 8) || ((cursor != e) && _isHexDigit(*cursor)))
                 {
                     diagnose(sink, loc, LexerDiagnostics::invalidUnicodeStringEscape, "U", 8U);
                     value = -1;
