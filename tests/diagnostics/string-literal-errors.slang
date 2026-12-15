@@ -1,10 +1,11 @@
-// Diagnostic test for malformed escape sequences in string literals that are
-// rejected during lexing.
+// Diagnostic test for malformed escape sequences in string literals.
 //
-// These mirror the lexer-phase cases in char-literal-errors.slang. Unlike a
-// character literal, a string literal has no single-character constraint, so an
-// unknown escape or an out-of-range escape value is instead diagnosed during
-// parsing -- those cases live in string-literal-errors-value.slang.
+// The grammar of an escape sequence is checked where the escape is decoded,
+// not during lexing, so that a quoted token which is never escape-decoded
+// (such as the path of a quote-form `#include`) is not rejected over its
+// "escape" text. Unlike a character literal, a string literal has no
+// single-character constraint; value constraints on a decoded escape are
+// covered in string-literal-errors-value.slang.
 //
 // See docs/language-reference/expressions-literal.md for the literal format.
 //
@@ -34,4 +35,13 @@ void main()
     // A braced escape must be terminated with a closing brace.
     String f = "\u{12";
     //CHECK: invalid string escape: '\u{12'
+
+    // A '\u' escape takes exactly 4 hex digits; a longer digit run is invalid,
+    // not a shorter escape followed by literal digits.
+    String g = "\u12345";
+    //CHECK: \u must be followed by 4 hex digits
+
+    // A '\U' escape takes exactly 8 hex digits.
+    String h = "\U000000105";
+    //CHECK: \U must be followed by 8 hex digits
 }

@@ -1,10 +1,10 @@
-// Diagnostic test for a character literal whose value is out of range.
+// Diagnostic test for malformed escape sequences in character literals.
 //
-// This case is checked in its own file because it is diagnosed during
-// parsing (by getCharLiteralValue), not during lexing. That diagnostic is
-// suppressed once the file already contains lexer-phase errors, so it must
-// be the only error present to be observed. The lexer-phase character
-// literal errors live in char-literal-errors.slang.
+// These are diagnosed when the literal's value is decoded (by
+// getCharLiteralValue), not during lexing. The decode of an initializer
+// inside a function body only runs when the file has no lexer-phase
+// errors, so these must be the only errors present to be observed.
+// Lexer-phase character literal errors live in char-literal-errors.slang.
 //
 // See docs/language-reference/expressions-literal.md for the literal format.
 //
@@ -16,4 +16,27 @@ void main()
     // and overflows, so it is rejected as an invalid escape.
     uint a = '\x100000000';
     //CHECK: invalid string escape: '\x100000000'
+
+    // A '\u' escape requires exactly 4 hex digits.
+    uint d = '\u12';
+    //CHECK: \u must be followed by 4 hex digits
+
+    // A '\U' escape requires exactly 8 hex digits.
+    uint e = '\U1234';
+    //CHECK: \U must be followed by 8 hex digits
+
+    // A '\x' escape requires at least one hex digit.
+    uint f = '\x';
+    //CHECK: invalid string escape: '\x'
+
+    // The braced forms require at least one hex digit between the braces.
+    uint g = '\x{}';
+    //CHECK: invalid string escape: '\x{}'
+
+    uint h = '\u{}';
+    //CHECK: invalid string escape: '\u{}'
+
+    // A braced escape must be terminated with a closing brace.
+    uint i = '\u{12';
+    //CHECK: invalid string escape: '\u{12'
 }
